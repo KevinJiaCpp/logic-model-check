@@ -7,7 +7,7 @@ Logic::Logic(LogicID id, PreIndexType preIndex, const std::vector<LogicPtr>& sub
 	relSymbols{ addSymbols }
 {
 	for (const LogicPtr& sublogic : sublogics) {
-		relSymbols.insert(sublogic->relSymbols.begin(), relSymbols.end());
+		relSymbols.insert(sublogic->relSymbols.begin(), sublogic->relSymbols.end());
 	}
 }
 
