@@ -148,6 +148,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="src\logic.hpp" />
+    <ClInclude Include="src\parse.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\and.cpp" />
@@ -155,6 +156,7 @@
     <ClCompile Include="src\logic.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\or.cpp" />
+    <ClCompile Include="src\parse.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

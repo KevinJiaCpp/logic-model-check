@@ -1,4 +1,5 @@
 #include "logic.hpp"
+#include "parse.hpp"
 #include <iostream>
 using namespace std;
 
@@ -29,7 +30,7 @@ static void display(const LogicPtr& statement, const Model& model) {
 }
 
 int main() {
-	Model model{ {"A", true}, {"B", false} };
+	/*Model model{ {"A", true}, {"B", false} };
 	LogicPtr A{ make_shared<Symbol>("A") };
 	LogicPtr B{ make_shared<Symbol>("B") };
 	LogicPtr statement1{
@@ -46,5 +47,5 @@ int main() {
 	};
 
 	display(statement1, model);
-	display(statement2, model);
+	display(statement2, model);*/
 }
