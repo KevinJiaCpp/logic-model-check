@@ -159,14 +159,18 @@ public:
 
 class Bic : public Logic {
 public:
-	Bic(std::vector<LogicPtr> conjuncts) :
-		Logic{ LogicID::Bic, preBic, conjuncts }
+	Bic(LogicPtr operand1, LogicPtr operand2) :
+		Logic{ LogicID::Bic, preBic, {operand1, operand2} }
 	{
-		if (getSublogics().size() == 0) {
-			throw EmptyLogic{};
-		}
 	}
 
-	bool eval(const Model& model) const override;
-	std::string repr(PreIndexType preIndex = -1) const override;
+	inline bool eval(const Model& model) const override {
+		return getSublogics()[0]->eval(model) == getSublogics()[1]->eval(model);
+	}
+	inline std::string repr(PreIndexType preIndex = -1) const override {
+		return parenthesize(
+			getSublogics()[0]->repr(getPre()) + " " + opBic + " " + getSublogics()[1]->repr(getPre()),
+			preIndex
+		);
+	}
 };

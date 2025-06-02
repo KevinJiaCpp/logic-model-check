@@ -114,3 +114,12 @@ std::vector<Token> tokenize(std::string_view str) {
 
 	return tokens;
 }
+
+//LogicPtr construct(
+//	std::vector<Token> tokenList,
+//	std::size_t begin,
+//	std::size_t end,
+//	PreIndexType preIndex = -1
+//) {
+//
+//}
