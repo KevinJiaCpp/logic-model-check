@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <vector>
 
-class ParseError : std::invalid_argument {
+class ParseError : public std::invalid_argument {
 public:
 	ParseError(const std::string& prompt) :
 		std::invalid_argument{ prompt }
@@ -11,7 +11,7 @@ public:
 	}
 };
 
-class TokenizationError : ParseError {
+class TokenizationError : public ParseError {
 public:
 	TokenizationError(const std::string& prompt) :
 		ParseError{ "Tokenization Error: " + prompt }
@@ -19,7 +19,7 @@ public:
 	}
 };
 
-class ConstructionError : ParseError {
+class ConstructionError : public ParseError {
 public:
 	ConstructionError(const std::string& prompt) :
 		ParseError{ "Construction Error: " + prompt }

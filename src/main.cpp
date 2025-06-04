@@ -22,30 +22,15 @@ static LogicPtr makeNot(LogicPtr operand) {
 
 static LogicPtr makeImp(LogicPtr operand1, LogicPtr operand2) {
 	return make_shared<Imp>(operand1, operand2);
-}
+}	
 
 static void display(const LogicPtr& statement, const Model& model) {
 	cout << statement->repr() << " : ";
 	cout << boolalpha << statement->eval(model) << endl;
 }
 
+LogicPtr parse(std::string_view);
+
 int main() {
-	Model model{ {"A", true}, {"B", false} };
-	LogicPtr A{ make_shared<Symbol>("A") };
-	LogicPtr B{ make_shared<Symbol>("B") };
-	LogicPtr statement1{
-		makeAnd({
-			makeOr({A, B}),
-			makeImp(A, B)
-		})
-	};
-
-	LogicPtr statement2{
-		makeBic(
-			makeNot(A), B
-		)
-	};
-
-	display(statement1, model);
-	display(statement2, model);
+	
 }
