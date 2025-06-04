@@ -180,7 +180,7 @@ static TokenList tokenize(std::string_view str) {
 			tokens.push_back(readSymbol(str, index));
 		}
 		// check for operator
-		else if (operators.find(str[index] != std::string::npos)) {
+		else if (operators.find(str[index]) != std::string::npos) {
 			tokens.push_back(readOperator(str, index));
 		}
 		else {
@@ -197,37 +197,91 @@ static TokenList tokenize(std::string_view str) {
 /* Construction */
 
 // construction helper functions
-// adjust parensDepth and throw a ConstructionError if detected illegal parentheses
-static void handleParens(Token token, int& parensDepth) {
+
+//adjuct parensDepth without detecting illegal parentheses
+static void consumeParens(const Token& token, int& parensDepth) {
 	if (token.id == TokenID::LP) {
 		++parensDepth;
 	}
 	else if (token.id == TokenID::RP) {
-		if (--parensDepth < 0) {
-			throw ConstructionError{
-				"Mismatched parentheses at position " + std::to_string(token.begin)
-			};
-		}
+		--parensDepth;
 	}
 }
 
+// adjust parensDepth and throw a ConstructionError if detected illegal parentheses
+static void handleParens(const Token& token, int& parensDepth) {
+	consumeParens(token, parensDepth);
+	if (parensDepth < 0) {
+		throw ConstructionError{
+			"Mismatched parentheses at position " + std::to_string(token.begin)
+		};
+	}
+}
+
+
+// A segment is called "suspended" if it is entirely wrapped in a pair of parentheses
+
+// returns whether the whole segment is wraped in a single parentheses
+// throw errors if illegal parentheses are detected
+
+// All the error handling regarding parentheses is promised 
+// to be done if the validateParens function if called.
+static bool validateParens(const TokenSegment& segment) {
+	int parensDepth{};
+	bool suspended{ true };
+
+	// check the first token
+	// If the first token is not a left parentheses,
+	// the segment is not suspended
+	handleParens(segment.firstToken(), parensDepth);
+	if (parensDepth == 0) {
+		suspended = false;
+	}
+
+	// check the inbetweem tokens
+	// If at any time parensDepth becomes zero in the middle of the segment,
+	// the segment is not suspended
+	for (std::size_t i{ segment.getBegin() + 1 }; i < segment.getEnd() - 1; i++) {
+		handleParens(segment[i], parensDepth);
+		if (parensDepth == 0) {
+			suspended = false;
+		}
+	}
+
+	// check the last token
+	// Do not check whether parensDepth become zero because that doesn't affect
+	// whether or not the segment is suspended
+	handleParens(segment.lastToken(), parensDepth);
+
+
+	if (parensDepth > 0) {
+		throw ConstructionError{
+			"Unclosed parentheses"
+		};
+	}
+
+	return suspended;
+}
+
+static LogicPtr construct(const TokenSegment&, PreIndexType = -1);
+
+/* Extraction Functions */
+
+// Warning:
+// Token segments should be validated before passed to any extraction functions
+
 // Most error handling is done in the construction function.
 // Extraction functions are not responsible for throwing any errors.
-// The only exception to this is illegal parentheses.
 
 // The precedence indices passed to the extraction functions and the construction function mark
 // that to which level of precedence the token list is already processed.
 // At every removal of parentheses, the precedence index to set back to -1
-
-static LogicPtr construct(const TokenSegment&, PreIndexType = -1);
 
 // Empty token segments should not be passed to an extraction function.
 // Instead, they should be handled in the construction function.
 
 // Extraction functions will forward to another construction function if
 // the specified operators are found.
-
-/* Extraction Functions */
 
 static std::vector<LogicPtr> extractMulti(const TokenSegment& segment, TokenID operatorID, PreIndexType preIndex, bool& found) {
 	assert(segment.nonEmpty());
@@ -239,7 +293,7 @@ static std::vector<LogicPtr> extractMulti(const TokenSegment& segment, TokenID o
 	found = false;
 
 	while (index < segment.getEnd()) {
-		handleParens(segment[index], parensDepth);
+		consumeParens(segment[index], parensDepth);
 		if (parensDepth == 0 && segment[index].id == operatorID) {
 			found = true;
 			sublogics.push_back(construct(segment.subSegment(begin, index), preIndex));
@@ -247,12 +301,6 @@ static std::vector<LogicPtr> extractMulti(const TokenSegment& segment, TokenID o
 		}
 
 		++index;
-	}
-
-	if (parensDepth > 0) {
-		throw ConstructionError{
-			"Unclosed parentheses"
-		};
 	}
 
 	if (found) {
@@ -270,7 +318,7 @@ static std::array<LogicPtr, 2> extractDouble(const TokenSegment& segment, TokenI
 	found = false;
 
 	while (index < segment.getEnd()) {
-		handleParens(segment[index], parensDepth);
+		consumeParens(segment[index], parensDepth);
 		if (parensDepth == 0 && segment[index].id == operatorID) {
 			found = true;
 			return {
@@ -280,12 +328,6 @@ static std::array<LogicPtr, 2> extractDouble(const TokenSegment& segment, TokenI
 		}
 
 		++index;
-	}
-
-	if (parensDepth > 0) {
-		throw ConstructionError{
-			"Unclosed parentheses"
-		};
 	}
 
 	return {};
@@ -318,6 +360,9 @@ static LogicPtr createSymbol(const Token& symToken) {
 }
 
 static LogicPtr construct(const TokenSegment& segment, PreIndexType preIndex) {
+
+	/* Token Segment Validation */
+
 	if (!segment.nonEmpty()) {
 		throw ConstructionError{
 			"Missing logical part"
@@ -329,8 +374,9 @@ static LogicPtr construct(const TokenSegment& segment, PreIndexType preIndex) {
 		return createSymbol(segment.firstToken());
 	}
 
+	/* bug */
 	// It is already confirmed that the size of the token segment is at least 2
-	if (segment.firstToken().id == TokenID::LP && segment.lastToken().id == TokenID::RP) {
+	if (validateParens(segment)) {
 		return construct(segment.subSegment(segment.getBegin() + 1, segment.getEnd() - 1), -1);
 	}
 

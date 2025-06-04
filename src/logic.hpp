@@ -42,10 +42,10 @@ inline std::string opNot{ "!" };
 inline std::string opImp{ "->" };
 inline std::string opBic{ "<->" };
 
-class SymbolNotFound : std::invalid_argument {
+class SymbolNotFound : public std::invalid_argument {
 public:
 	SymbolNotFound(const std::string& name) :
-		std::invalid_argument{ "Symbol " + name + " is not defined in the model." }
+		std::invalid_argument{ "Symbol \"" + name + "\" is not defined in the model." }
 	{}
 };
 
