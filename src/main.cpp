@@ -1,5 +1,6 @@
 #include "logic.hpp"
 #include "parse.hpp"
+#include "model_check.hpp"
 #include <iostream>
 using namespace std;
 
@@ -34,17 +35,28 @@ static void display(const LogicPtr& statement, const Model& model) {
 	}
 }
 
-LogicPtr parse(std::string_view);
-
 int main() {
-	string str;
-	cout << ">>> ";
-	getline(cin, str);
+	string KBStr;
+	string queryStr;
+	cout << "Enter KB: ";
+	getline(cin, KBStr);
+	cout << "Enter query: ";
+	getline(cin, queryStr);
 
-	Model model{
+	LogicPtr KB{ parse(KBStr) };
+	LogicPtr query{ parse(queryStr) };
+
+	cout << boolalpha;
+
+	ModelResult result{ modelCheck(KB, query) };
+	cout << "KB: " << result.KB << endl;
+	cout << "query: " << result.query << endl;
+	cout << "entailment: " << result.entailment << endl;
+
+	/*Model model{
 		{"A", true},
 		{"B", false},
-		{"C", true},
+		{"C", true}, 
 	};
 
 	try {
@@ -53,5 +65,5 @@ int main() {
 	}
 	catch (const ParseError& parsingExcept) {
 		cerr << parsingExcept.what() << endl;
-	}
+	}*/
 }

@@ -73,8 +73,8 @@ public:
 	inline LogicID getID() const { return id;  }
 	inline PreIndexType getPre() const { return precedence; }
 
-	inline std::vector<LogicPtr> getSublogics() const { return sublogics; }
-	inline std::set<std::string> getRelSymbols() const { return relSymbols; }
+	inline const std::vector<LogicPtr>& getSublogics() const { return sublogics; }
+	inline const std::set<std::string>& getRelSymbols() const { return relSymbols; }
 };
 
 class Symbol : public Logic {

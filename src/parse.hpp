@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <vector>
 
+LogicPtr parse(std::string_view);
+
 class ParseError : public std::invalid_argument {
 public:
 	ParseError(const std::string& prompt) :

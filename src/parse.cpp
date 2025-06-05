@@ -8,8 +8,6 @@
 #include "logic.hpp"
 #include "parse.hpp"
 
-
-
 enum class TokenID {
 	LP, RP,
 	AND, OR, NOT, IMP, BIC,
@@ -240,7 +238,7 @@ static bool validateParens(const TokenSegment& segment) {
 
 	// check the inbetweem tokens
 	// If at any time parensDepth becomes zero in the middle of the segment,
-	// the segment is not suspended
+	// the segment is not suspended.
 	for (std::size_t i{ segment.getBegin() + 1 }; i < segment.getEnd() - 1; i++) {
 		handleParens(segment[i], parensDepth);
 		if (parensDepth == 0) {
@@ -250,7 +248,7 @@ static bool validateParens(const TokenSegment& segment) {
 
 	// check the last token
 	// Do not check whether parensDepth become zero because that doesn't affect
-	// whether or not the segment is suspended
+	// whether or not the segment is suspended.
 	handleParens(segment.lastToken(), parensDepth);
 
 
@@ -374,7 +372,6 @@ static LogicPtr construct(const TokenSegment& segment, PreIndexType preIndex) {
 		return createSymbol(segment.firstToken());
 	}
 
-	/* bug */
 	// It is already confirmed that the size of the token segment is at least 2
 	if (validateParens(segment)) {
 		return construct(segment.subSegment(segment.getBegin() + 1, segment.getEnd() - 1), -1);
