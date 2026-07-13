@@ -127,26 +127,27 @@ static Token readSymbol(std::string_view str, std::size_t& index) {
 static Token readOperator(std::string_view str, std::size_t& index) {
 	const std::size_t begin{ index };
 
-	while (index < str.size() && operators.find(str[index]) != std::string::npos) {
-
-		++index;
-	}
-
-	const std::string operatorStr{ str.substr(begin, index - begin) };
+	std::string operatorStr;
 	TokenID id;
-	try {
-		id = str_id.at(operatorStr);
-	}
-	catch (std::out_of_range) {
-		throw TokenizationError{ "Unknown operator \"" + operatorStr + "\""};
+
+	while (index < str.size() && operators.find(str[index]) != std::string::npos) {
+		operatorStr = std::string{ str.substr(begin, ++index - begin) };
+
+		auto it = str_id.find(operatorStr);
+		if (it != str_id.end()) {
+			id = it->second;
+			return {
+				id,
+				str,
+				begin,
+				index
+			};
+		}
+		
 	}
 
-	return {
-		id,
-		str,
-		begin,
-		index
-	};
+	throw TokenizationError{ "Unknown operator \"" + operatorStr + "\""};	
+
 }
 
 static TokenList tokenize(std::string_view str) {

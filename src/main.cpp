@@ -38,6 +38,7 @@ static void display(const LogicPtr& statement, const Model& model) {
 int main() {
 	string KBStr;
 	string queryStr;
+	
 	cout << "Enter KB: ";
 	getline(cin, KBStr);
 	cout << "Enter query: ";
@@ -49,21 +50,5 @@ int main() {
 	cout << boolalpha;
 
 	ModelResult result{ modelCheck(KB, query) };
-	cout << "KB: " << result.KB << endl;
-	cout << "query: " << result.query << endl;
 	cout << "entailment: " << result.entailment << endl;
-
-	/*Model model{
-		{"A", true},
-		{"B", false},
-		{"C", true}, 
-	};
-
-	try {
-		LogicPtr statement{ parse(str) };
-		display(statement, model);
-	}
-	catch (const ParseError& parsingExcept) {
-		cerr << parsingExcept.what() << endl;
-	}*/
 }
